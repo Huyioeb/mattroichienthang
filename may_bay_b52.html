@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Máy bay B52 - Hcoin</title>
+    <style>
+        :root {
+            --nen: #0d2217;
+            --mat-ban: #1d4a30;
+            --bang: #163a26;
+            --troi: #0f2c1c;
+            --xuc-xac: #f6f1e4;
+            --tai: #e0b341;
+            --xiu: #7fc4d6;
+            --chu: #f6f1e4;
+            --chu-phu: rgba(246, 241, 228, 0.6);
+            --thang: #a6e39a;
+            --thua: #f09c8c;
+            /* 1u = 1% chiều rộng khung 16:9 (khung luôn vừa khít màn hình) */
+            --u: min(1vw, 1.7778vh);
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: var(--nen);
+            color: var(--chu);
+            font-family: Georgia, "Times New Roman", serif;
+            overflow: hidden;
+        }
+
+        body { display: flex; align-items: center; justify-content: center; }
+
+        button { font-family: inherit; cursor: pointer; }
+        button:focus-visible { outline: 3px solid var(--tai); outline-offset: 3px; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Khung 16:9 */
+        .khung {
+            width: calc(var(--u) * 100);
+            height: calc(var(--u) * 56.25);
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            background: var(--mat-ban);
+        }
+
+        /* ---------- 2/3 bên trái: bầu trời + cược ---------- */
+        .khu-bay {
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 2) calc(var(--u) * 2.4);
+            gap: calc(var(--u) * 1.1);
+            min-width: 0;
+        }
+
+        .dau { display: flex; align-items: center; justify-content: space-between; }
+        h1 { margin: 0; font-size: calc(var(--u) * 3.6); }
+
+        .so-du { text-align: right; line-height: 1.15; }
+        .so-du .nhan { display: block; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
+        .so-du strong { font-size: calc(var(--u) * 3); color: var(--tai); }
+
+        .san {
+            flex: 1;
+            min-height: 0;
+            background: var(--troi);
+            border-radius: calc(var(--u) * 2);
+            box-shadow: inset 0 0 0 2px rgba(246, 241, 228, 0.12);
+            overflow: hidden;
+        }
+        #san { display: block; width: 100%; height: 100%; }
+
+        .tin {
+            min-height: 2.6em;
+            font-size: calc(var(--u) * 1.6);
+            text-align: center;
+            line-height: 1.3;
+        }
+        .tin.thang { color: var(--thang); }
+        .tin.thua  { color: var(--thua); }
+
+        /* Thanh cược nằm phía dưới */
+        .dieu-khien, .het-tien {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--u) * 2);
+            height: calc(var(--u) * 6.6);
+        }
+
+        .chips { display: flex; gap: calc(var(--u) * 1.2); flex-shrink: 0; }
+
+        .chip {
+            width: calc(var(--u) * 5);
+            height: calc(var(--u) * 5);
+            border-radius: 50%;
+            font-size: calc(var(--u) * 1.7);
+            font-weight: 700;
+            color: var(--nen);
+            border: calc(var(--u) * 0.4) dashed rgba(13, 34, 23, 0.55);
+            box-shadow: 0 calc(var(--u) * 0.4) 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s;
+        }
+        .chip:active:not(:disabled) { transform: translateY(calc(var(--u) * 0.3)); }
+        .chip[data-gia-tri="10"] { background: var(--xuc-xac); }
+        .chip[data-gia-tri="20"] { background: var(--xiu); }
+        .chip[data-gia-tri="50"] { background: var(--tai); }
+
+        .cuoc-cot {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: calc(var(--u) * 0.5);
+            flex-shrink: 0;
+            min-width: calc(var(--u) * 13);
+        }
+        .cuoc { font-size: calc(var(--u) * 1.6); white-space: nowrap; }
+        .cuoc b { color: var(--tai); font-size: calc(var(--u) * 2.2); }
+
+        .phu {
+            padding: calc(var(--u) * 0.4) calc(var(--u) * 1.4);
+            font-size: calc(var(--u) * 1.3);
+            color: var(--chu);
+            background: transparent;
+            border: 1px solid rgba(246, 241, 228, 0.4);
+            border-radius: 999px;
+        }
+        .phu:hover:not(:disabled) { background: rgba(246, 241, 228, 0.1); }
+
+        .nut-chinh {
+            flex: 1;
+            min-width: 0;
+            padding: calc(var(--u) * 1.5) calc(var(--u) * 2);
+            font-size: calc(var(--u) * 2.2);
+            font-weight: 700;
+            color: var(--nen);
+            background: var(--xuc-xac);
+            border: none;
+            border-radius: 999px;
+            box-shadow: 0 calc(var(--u) * 0.5) 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+        }
+        .nut-chinh:hover:not(:disabled) { background: #fff; }
+        .nut-chinh:active:not(:disabled) {
+            transform: translateY(calc(var(--u) * 0.4));
+            box-shadow: 0 calc(var(--u) * 0.1) 0 rgba(0, 0, 0, 0.3);
+        }
+        .nut-chinh.rut { background: var(--tai); }
+        .nut-chinh.rut:hover:not(:disabled) { background: #f0c75a; }
+
+        /* Hết tiền */
+        .het-tien { justify-content: space-between; }
+        .het-tien h2 { margin: 0; font-size: calc(var(--u) * 2.2); }
+        .het-tien p { margin: 0; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
+        .dem-nguoc {
+            font-size: calc(var(--u) * 4.4);
+            font-weight: 700;
+            color: var(--tai);
+            font-variant-numeric: tabular-nums;
+        }
+        .het-tien .nut-chinh { flex: 0 0 auto; width: calc(var(--u) * 22); font-size: calc(var(--u) * 1.9); }
+
+        /* ---------- 1/3 bên phải: cầu (biểu đồ) ---------- */
+        .bieu-do {
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 3) calc(var(--u) * 2.4);
+            background: var(--bang);
+            border-left: 2px solid rgba(246, 241, 228, 0.1);
+            min-width: 0;
+        }
+        .bieu-do h2 { margin: 0 0 calc(var(--u) * 0.4); font-size: calc(var(--u) * 2.2); }
+        .bieu-do p { margin: 0 0 calc(var(--u) * 2); font-size: calc(var(--u) * 1.4); color: var(--chu-phu); }
+        #bieuDo { flex: 1; width: 100%; min-height: 0; }
+        #bieuDo text { font-family: Georgia, "Times New Roman", serif; fill: var(--chu-phu); }
+        #bieuDo .nhan-diem { fill: var(--chu); font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="khung">
+        <main class="khu-bay">
+            <header class="dau">
+                <h1>Máy bay B52</h1>
+                <div class="so-du">
+                    <span class="nhan">Hcoin (tiền ảo trong game)</span>
+                    <strong id="soDu">0</strong>
+                </div>
+            </header>
+
+            <div class="san"><canvas id="san"></canvas></div>
+
+            <div class="tin" id="tin"></div>
+
+            <section class="dieu-khien" id="dieuKhien">
+                <div class="chips">
+                    <button class="chip" data-gia-tri="10" aria-label="Thêm 10 Hcoin">10</button>
+                    <button class="chip" data-gia-tri="20" aria-label="Thêm 20 Hcoin">20</button>
+                    <button class="chip" data-gia-tri="50" aria-label="Thêm 50 Hcoin">50</button>
+                </div>
+                <div class="cuoc-cot">
+                    <div class="cuoc">Cược <b id="soCuoc">0</b> Hcoin</div>
+                    <button class="phu" id="nutXoa">Xóa cược</button>
+                </div>
+                <button class="nut-chinh" id="nutChinh">Cất cánh</button>
+            </section>
+
+            <section class="het-tien" id="hetTien" hidden>
+                <div>
+                    <h2>Bạn đã hết Hcoin</h2>
+                    <p>Chờ hết giờ để nhận Hcoin miễn phí</p>
+                </div>
+                <div class="dem-nguoc" id="demNguoc">03:00</div>
+                <button class="nut-chinh" id="nutNhan" disabled>Nhận 100 Hcoin</button>
+            </section>
+        </main>
+
+        <aside class="bieu-do">
+            <h2>Cầu 7 lần bay gần nhất</h2>
+            <p>Điểm máy bay bay mất mỗi ván. Vùng vàng nhạt là 2x đến 3x.</p>
+            <svg id="bieuDo" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet"></svg>
+        </aside>
+    </div>
+
+    <script>
+        // ======== Cấu hình ========
+        const SO_DU_BAN_DAU = 100;
+        const THUONG_HET_TIEN = 100;
+        const THOI_GIAN_CHO = 3 * 60 * 1000;   // 3 phút
+        const MENH_GIA_NHO_NHAT = 10;
+        const K = 0.15;                        // tốc độ bay: bội số = e^(K * giây)
+        const SO_LAN_CAU = 7;                  // số lần hiện trên biểu đồ
+        const THOI_GIAN_NGHI = 2500;           // ms nghỉ giữa các ván
+
+        // Phân bố điểm máy bay "bay mất" (tổng xác suất = 1).
+        // mu > 1 làm giá trị thấp xuất hiện nhiều hơn trong khoảng đó.
+        const PHAN_BO = [
+            { xs: 0.10, min: 1.01, max: 1.50, mu: 1 },     // rơi sớm
+            { xs: 0.15, min: 1.50, max: 2.00, mu: 1 },     // tổng cộng 25% không qua nổi 2x
+            { xs: 0.50, min: 2.00, max: 3.00, mu: 1 },     // phổ biến nhất: 2x - 3x
+            { xs: 0.20, min: 3.00, max: 5.00, mu: 1.5 },
+            { xs: 0.04, min: 5.00, max: 10.00, mu: 1.8 },  // hiếm: chạm 5x
+            { xs: 0.01, min: 10.00, max: 20.00, mu: 1.8 }  // cực kỳ hiếm: chạm 10x
+        ];
+
+        const lam2 = x => Math.round(x * 100) / 100;
+
+        function chonDiemNo() {
+            let r = Math.random();
+            for (const b of PHAN_BO) {
+                if (r < b.xs) return lam2(b.min + (b.max - b.min) * Math.pow(Math.random(), b.mu));
+                r -= b.xs;
+            }
+            return 2.5;
+        }
+
+        // ======== Trạng thái ========
+        const tt = {
+            soDu: SO_DU_BAN_DAU,
+            cuoc: 0,
+            giaiDoan: "cuoc",   // cuoc -> bay -> no -> cuoc
+            diemNo: 2,
+            batDau: 0,
+            t: 0,               // giây đã bay
+            m: 1,               // bội số hiện tại
+            rutO: null,         // bội số lúc rút tiền (nếu đã rút)
+            tien: 0,            // số Hcoin nhận được khi rút
+            hanNhan: null
+        };
+        const cau = [];         // điểm bay mất của các ván gần nhất (cũ -> mới)
+        const bayTheoTime = t => Math.exp(K * t);
+        const mHienThi = () => Math.floor(tt.m * 100) / 100;
+        const dinhDang = n => n.toLocaleString("vi-VN");
+        const dinhDangX = m => m.toFixed(2) + "x";
+
+        // ======== Lưu trữ: dùng chung số dư với game Tài Xỉu ========
+        function luu() {
+            try {
+                localStorage.setItem("hcoin_v2_so_du", String(tt.soDu));
+                if (tt.hanNhan) localStorage.setItem("hcoin_v2_han_nhan", String(tt.hanNhan));
+                else localStorage.removeItem("hcoin_v2_han_nhan");
+            } catch (e) {}
+        }
+        function tai() {
+            try {
+                const sd = parseInt(localStorage.getItem("hcoin_v2_so_du"), 10);
+                if (!isNaN(sd) && sd >= 0) tt.soDu = sd;
+                const han = parseInt(localStorage.getItem("hcoin_v2_han_nhan"), 10);
+                if (!isNaN(han)) tt.hanNhan = han;
+            } catch (e) {}
+            if (tt.soDu < MENH_GIA_NHO_NHAT && !tt.hanNhan) tt.hanNhan = Date.now() + THOI_GIAN_CHO;
+            if (tt.soDu >= MENH_GIA_NHO_NHAT) tt.hanNhan = null;
+        }
+
+        // ======== Phần tử ========
+        const $ = id => document.getElementById(id);
+        const elSoDu = $("soDu"), elSoCuoc = $("soCuoc"), elTin = $("tin");
+        const nutChinh = $("nutChinh"), nutXoa = $("nutXoa");
+        const elDieuKhien = $("dieuKhien"), elHetTien = $("hetTien");
+        const elDemNguoc = $("demNguoc"), nutNhan = $("nutNhan");
+        const cacChip = document.querySelectorAll(".chip");
+        const canvas = $("san");
+        const ctx = canvas.getContext("2d");
+        const svg = $("bieuDo");
+        const NS = "http://www.w3.org/2000/svg";
+
+        function datTin(chu, loai) {
+            elTin.textContent = chu;
+            elTin.className = "tin" + (loai ? " " + loai : "");
+        }
+
+        function datNut(chu, tat) {
+            if (nutChinh.textContent !== chu) nutChinh.textContent = chu;
+            nutChinh.disabled = tat;
+        }
+
+        function capNhat() {
+            elSoDu.textContent = dinhDang(tt.soDu);
+            elSoCuoc.textContent = dinhDang(tt.cuoc);
+
+            const dangCuoc = tt.giaiDoan === "cuoc";
+            const hetTien = dangCuoc && tt.soDu < MENH_GIA_NHO_NHAT;
+            elDieuKhien.hidden = hetTien;
+            elHetTien.hidden = !hetTien;
+
+            cacChip.forEach(c => {
+                c.disabled = !dangCuoc || tt.cuoc + Number(c.dataset.giaTri) > tt.soDu;
+            });
+            nutXoa.disabled = !dangCuoc || tt.cuoc === 0;
+
+            nutChinh.classList.toggle("rut", tt.giaiDoan === "bay" && !tt.rutO);
+            if (tt.giaiDoan === "cuoc") {
+                datNut("Cất cánh", tt.cuoc <= 0);
+            } else if (tt.giaiDoan === "bay") {
+                capNhatNutRut();
+            } else {
+                datNut("Chờ ván mới...", true);
+            }
+            capNhatDemNguoc();
+        }
+
+        function capNhatNutRut() {
+            if (tt.giaiDoan !== "bay") return;
+            if (tt.rutO) datNut("Đã rút ở " + dinhDangX(tt.rutO), true);
+            else datNut("Rút " + dinhDang(Math.floor(tt.cuoc * mHienThi())) + " Hcoin", false);
+        }
+
+        // ======== Đếm ngược khi hết tiền ========
+        function capNhatDemNguoc() {
+            if (!tt.hanNhan) return;
+            const con = tt.hanNhan - Date.now();
+            if (con <= 0) {
+                elDemNguoc.textContent = "00:00";
+                nutNhan.disabled = false;
+            } else {
+                const giay = Math.ceil(con / 1000);
+                elDemNguoc.textContent =
+                    String(Math.floor(giay / 60)).padStart(2, "0") + ":" + String(giay % 60).padStart(2, "0");
+                nutNhan.disabled = true;
+            }
+        }
+        setInterval(capNhatDemNguoc, 500);
+
+        nutNhan.addEventListener("click", () => {
+            if (!tt.hanNhan || Date.now() < tt.hanNhan) return;
+            tt.soDu += THUONG_HET_TIEN;
+            tt.hanNhan = null;
+            luu();
+            datTin("Bạn đã nhận " + dinhDang(THUONG_HET_TIEN) + " Hcoin", "thang");
+            capNhat();
+        });
+
+        // ======== Đặt cược ========
+        cacChip.forEach(c => c.addEventListener("click", () => {
+            const gt = Number(c.dataset.giaTri);
+            if (tt.giaiDoan !== "cuoc" || tt.cuoc + gt > tt.soDu) return;
+            tt.cuoc += gt;            // cộng dồn: 20 + 50 = 70 ...
+            capNhat();
+        }));
+        nutXoa.addEventListener("click", () => { tt.cuoc = 0; capNhat(); });
+
+        // ======== Vòng chơi ========
+        function catCanh() {
+            if (tt.giaiDoan !== "cuoc" || tt.cuoc <= 0 || tt.cuoc > tt.soDu) return;
+            tt.soDu -= tt.cuoc;             // trừ tiền cược; rút kịp sẽ nhận lại cược × bội số
+            luu();
+            tt.diemNo = chonDiemNo();       // điểm bay mất được định sẵn, người chơi không biết
+            tt.rutO = null;
+            tt.tien = 0;
+            tt.t = 0;
+            tt.m = 1;
+            tt.batDau = performance.now();
+            tt.giaiDoan = "bay";
+            datTin("Máy bay đang lên cao. Bấm \"Rút\" trước khi nó bay mất!");
+            capNhat();
+        }
+
+        function rutTien() {
+            if (tt.giaiDoan !== "bay" || tt.rutO) return;
+            const m = mHienThi();
+            tt.rutO = m;
+            tt.tien = Math.floor(tt.cuoc * m);
+            tt.soDu += tt.tien;
+            luu();
+            datTin(
+                "Đã rút ở " + dinhDangX(m) + ": nhận " + dinhDang(tt.tien) + " Hcoin (+" +
+                dinhDang(tt.tien - tt.cuoc) + "). Máy bay vẫn đang bay...",
+                "thang"
+            );
+            capNhat();
+        }
+
+        function bayMat() {
+            tt.giaiDoan = "no";
+            tt.m = tt.diemNo;
+            tt.t = Math.log(tt.diemNo) / K;
+
+            cau.push(tt.diemNo);
+            if (cau.length > SO_LAN_CAU) cau.shift();
+            veCau();
+
+            if (tt.rutO) {
+                datTin(
+                    "Máy bay bay mất ở " + dinhDangX(tt.diemNo) + ". Bạn đã rút ở " + dinhDangX(tt.rutO) +
+                    " và nhận " + dinhDang(tt.tien) + " Hcoin (+" + dinhDang(tt.tien - tt.cuoc) + ").",
+                    "thang"
+                );
+            } else {
+                datTin(
+                    "Máy bay bay mất ở " + dinhDangX(tt.diemNo) + "! Bạn mất " + dinhDang(tt.cuoc) + " Hcoin.",
+                    "thua"
+                );
+            }
+
+            if (tt.soDu < MENH_GIA_NHO_NHAT) tt.hanNhan = Date.now() + THOI_GIAN_CHO;
+            luu();
+            capNhat();
+            setTimeout(vanMoi, THOI_GIAN_NGHI);
+        }
+
+        function vanMoi() {
+            tt.giaiDoan = "cuoc";
+            tt.t = 0;
+            tt.m = 1;
+            tt.rutO = null;
+            roi = null;
+            // Giữ lại mức cược cũ để chơi tiếp nhanh, nhưng không vượt số dư
+            tt.cuoc = Math.min(tt.cuoc, Math.floor(tt.soDu / MENH_GIA_NHO_NHAT) * MENH_GIA_NHO_NHAT);
+            datTin(tt.soDu < MENH_GIA_NHO_NHAT ? "" : "Chọn mức cược rồi bấm Cất cánh");
+            capNhat();
+        }
+
+        nutChinh.addEventListener("click", () => {
+            if (tt.giaiDoan === "cuoc") catCanh();
+            else if (tt.giaiDoan === "bay") rutTien();
+        });
+
+        // ======== Cầu: biểu đồ đoạn thẳng các lần bay gần nhất ========
+        function them(ten, thuocTinh, noiDung) {
+            const el = document.createElementNS(NS, ten);
+            for (const k in thuocTinh) el.setAttribute(k, thuocTinh[k]);
+            if (noiDung !== undefined) el.textContent = noiDung;
+            svg.appendChild(el);
+            return el;
+        }
+
+        function veCau() {
+            svg.innerHTML = "";
+            const W = 400, H = 520;
+            const le = { trai: 50, phai: 24, tren: 28, duoi: 40 };
+            const rong = W - le.trai - le.phai;
+            const cao = H - le.tren - le.duoi;
+            const MAX = 20;   // trục dọc theo thang logarit từ 1x đến 20x để điểm 10x không làm các điểm khác dẹt lại
+
+            const y = v => le.tren + cao * (1 - Math.log(Math.min(Math.max(v, 1), MAX)) / Math.log(MAX));
+            const x = i => le.trai + rong * i / (SO_LAN_CAU - 1);
+
+            // Vùng 2x - 3x (hay gặp nhất)
+            them("rect", {
+                x: le.trai, y: y(3), width: rong, height: y(2) - y(3),
+                fill: "rgba(224,179,65,0.12)"
+            });
+
+            // Lưới ngang + nhãn trục Y
+            [1, 2, 3, 5, 10, 20].forEach(v => {
+                them("line", {
+                    x1: le.trai, x2: W - le.phai, y1: y(v), y2: y(v),
+                    stroke: v === 1 ? "rgba(246,241,228,0.4)" : "rgba(246,241,228,0.12)",
+                    "stroke-width": v === 1 ? 2 : 1
+                });
+                them("text", { x: le.trai - 10, y: y(v) + 5, "text-anchor": "end", "font-size": 15 }, v + "x");
+            });
+
+            // Nhãn trục X
+            for (let i = 0; i < SO_LAN_CAU; i++) {
+                them("text", { x: x(i), y: H - 14, "text-anchor": "middle", "font-size": 14 }, i + 1);
+            }
+
+            if (cau.length === 0) {
+                them("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 17 }, "Chưa có chuyến bay nào");
+                return;
+            }
+
+            // Các lần mới nhất nằm bên phải: dồn sát về cột cuối
+            const batDau = SO_LAN_CAU - cau.length;
+
+            them("polyline", {
+                points: cau.map((v, i) => x(batDau + i) + "," + y(v)).join(" "),
+                fill: "none", stroke: "#f6f1e4", "stroke-width": 3,
+                "stroke-linejoin": "round", "stroke-linecap": "round"
+            });
+
+            cau.forEach((v, i) => {
+                const mau = v >= 5 ? "#a6e39a" : v >= 2 ? "#e0b341" : "#7fc4d6";
+                const cx = x(batDau + i), cy = y(v);
+                them("circle", { cx, cy, r: 8, fill: mau, stroke: "#163a26", "stroke-width": 3 });
+                them("text", {
+                    x: cx, y: cy - 16 < le.tren ? cy + 28 : cy - 16,
+                    "text-anchor": "middle", "font-size": 14, class: "nhan-diem"
+                }, v.toFixed(2));
+            });
+        }
+
+        // ======== Vẽ bầu trời ========
+        let dpr = 1, cssW = 0, cssH = 0;
+        function doiKichThuoc() {
+            const r = canvas.parentElement.getBoundingClientRect();
+            dpr = window.devicePixelRatio || 1;
+            cssW = r.width;
+            cssH = r.height;
+            canvas.width = Math.max(1, Math.round(cssW * dpr));
+            canvas.height = Math.max(1, Math.round(cssH * dpr));
+        }
+        new ResizeObserver(doiKichThuoc).observe(canvas.parentElement);
+        doiKichThuoc();
+
+        const giamChuyenDong = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function poly(c, pts) {
+            c.beginPath();
+            c.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+            c.closePath();
+            c.fill();
+            c.stroke();
+        }
+
+        // Máy bay ném bom nhìn ngang, mũi hướng sang phải. Đơn vị: thân dài 2.
+        function vePhi(c, x, y, goc, s) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(goc);
+            c.scale(s, s);
+            c.lineWidth = 0.045;
+            c.lineJoin = "round";
+            c.strokeStyle = "#0d2217";
+
+            // cánh xa (phía sau thân)
+            c.fillStyle = "#a89f88";
+            poly(c, [[0.15, -0.05], [-0.28, -0.5], [-0.48, -0.5], [-0.22, -0.05]]);
+
+            // thân
+            c.fillStyle = "#f6f1e4";
+            c.beginPath();
+            c.moveTo(1.0, 0.02);
+            c.quadraticCurveTo(0.85, -0.15, 0.4, -0.14);
+            c.lineTo(-0.85, -0.09);
+            c.lineTo(-0.85, 0.09);
+            c.lineTo(0.4, 0.14);
+            c.quadraticCurveTo(0.85, 0.14, 1.0, 0.02);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            // đuôi đứng
+            c.fillStyle = "#e9e2cf";
+            poly(c, [[-0.4, -0.1], [-0.82, -0.52], [-0.99, -0.52], [-0.87, -0.09]]);
+
+            // cánh gần
+            c.fillStyle = "#d9d1bc";
+            poly(c, [[0.22, 0.06], [-0.38, 0.6], [-0.62, 0.6], [-0.26, 0.06]]);
+
+            // các động cơ dưới cánh
+            c.fillStyle = "#8f8873";
+            [[-0.04, 0.3], [-0.2, 0.43]].forEach(([ex, ey]) => {
+                c.beginPath();
+                c.ellipse(ex, ey, 0.14, 0.05, 0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+            });
+
+            // kính buồng lái
+            c.fillStyle = "#0d2217";
+            c.beginPath();
+            c.ellipse(0.66, -0.06, 0.11, 0.045, -0.2, 0, Math.PI * 2);
+            c.fill();
+
+            c.restore();
+        }
+
+        const MOC = [1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100];
+        let roi = null;       // trạng thái máy bay bay mất
+        let lanCuoi = 0;
+
+        function ve(now) {
+            const W = cssW, H = cssH;
+            if (!W || !H) return;
+            const dt = Math.min(0.05, (now - lanCuoi) / 1000 || 0);
+            lanCuoi = now;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            const padL = 60, padR = 70, padT = 22, padB = 34;
+            const pw = W - padL - padR, ph = H - padT - padB;
+            const t = tt.t, m = tt.m;
+            const xmax = Math.max(6, t * 1.1);
+            const ymax = Math.max(2.4, m * 1.18);
+            const X = tv => padL + (tv / xmax) * pw;
+            const Y = mv => padT + ph - ((mv - 1) / (ymax - 1)) * ph;
+
+            // Vạch ngang các mức bội số
+            ctx.font = "13px Georgia, serif";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 1;
+            let yTruoc = Y(1);
+            for (const v of MOC) {
+                const y = Y(v);
+                if (y < padT - 2) break;
+                if (yTruoc - y < 34) continue;
+                ctx.setLineDash([6, 6]);
+                ctx.strokeStyle = "rgba(246,241,228,0.13)";
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR + 20, y); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = "rgba(246,241,228,0.6)";
+                ctx.fillText(v + "x", padL - 12, y);
+                yTruoc = y;
+            }
+            // Vạch 1x (mặt đất xuất phát)
+            ctx.strokeStyle = "rgba(246,241,228,0.4)";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(padL, Y(1)); ctx.lineTo(W - padR + 20, Y(1)); ctx.stroke();
+            ctx.fillStyle = "#f6f1e4";
+            ctx.fillText("1x", padL - 12, Y(1));
+
+            // Mốc thời gian
+            const buoc = [1, 2, 5, 10, 20, 30].find(b => xmax / b <= 7) || 60;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillStyle = "rgba(246,241,228,0.5)";
+            for (let s = buoc; s < xmax * 0.98; s += buoc) {
+                ctx.fillText(s + "s", X(s), Y(1) + 9);
+            }
+
+            // Số bội số lớn ở giữa
+            const khoangCach = Math.min(W, H);
+            const mau = tt.giaiDoan === "no" ? (tt.rutO ? "#a6e39a" : "#f09c8c")
+                      : tt.rutO ? "#a6e39a" : "#f6f1e4";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.globalAlpha = tt.giaiDoan === "cuoc" ? 0.4 : 0.95;
+            ctx.fillStyle = mau;
+            ctx.font = "bold " + Math.round(khoangCach * 0.22) + "px Georgia, serif";
+            ctx.fillText(dinhDangX(Math.floor(m * 100) / 100), padL + pw / 2, padT + ph * 0.42);
+            ctx.globalAlpha = 1;
+
+            let phu = "";
+            if (tt.giaiDoan === "cuoc") phu = tt.soDu < MENH_GIA_NHO_NHAT ? "" : "Sẵn sàng cất cánh";
+            else if (tt.giaiDoan === "bay") phu = tt.rutO ? "Bạn đã rút tiền" : "";
+            else phu = "Máy bay đã bay mất!";
+            if (phu) {
+                ctx.font = "600 " + Math.round(khoangCach * 0.06) + "px Georgia, serif";
+                ctx.fillStyle = mau;
+                ctx.globalAlpha = 0.9;
+                ctx.fillText(phu, padL + pw / 2, padT + ph * 0.42 + khoangCach * 0.17);
+                ctx.globalAlpha = 1;
+            }
+
+            // Đường bay + vùng tô bên dưới
+            const n = 80;
+            if (t > 0) {
+                ctx.beginPath();
+                ctx.moveTo(X(0), Y(1));
+                for (let i = 1; i <= n; i++) {
+                    const tv = t * i / n;
+                    ctx.lineTo(X(tv), Y(bayTheoTime(tv)));
+                }
+                ctx.save();
+                ctx.lineTo(X(t), Y(1));
+                ctx.lineTo(X(0), Y(1));
+                ctx.closePath();
+                const gd = ctx.createLinearGradient(0, padT, 0, Y(1));
+                gd.addColorStop(0, "rgba(224,179,65,0.28)");
+                gd.addColorStop(1, "rgba(224,179,65,0.02)");
+                ctx.fillStyle = gd;
+                ctx.fill();
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.moveTo(X(0), Y(1));
+                for (let i = 1; i <= n; i++) {
+                    const tv = t * i / n;
+                    ctx.lineTo(X(tv), Y(bayTheoTime(tv)));
+                }
+                ctx.strokeStyle = tt.giaiDoan === "no" && !tt.rutO ? "#f09c8c" : "#e0b341";
+                ctx.lineWidth = 4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.stroke();
+            }
+
+            // Máy bay
+            const kichThuoc = Math.max(28, Math.min(54, khoangCach * 0.1));
+            let px = X(t), py = Y(m), goc = 0;
+            if (t > 0) {
+                const t2 = Math.max(0, t - 0.2);
+                goc = Math.atan2(py - Y(bayTheoTime(t2)), px - X(t2));
+            }
+
+            if (tt.giaiDoan === "no") {
+                if (!roi) roi = { x: px, y: py, goc: goc - 0.2, v: 140 };
+                roi.v += 1400 * dt;
+                roi.x += Math.cos(roi.goc) * roi.v * dt;
+                roi.y += Math.sin(roi.goc) * roi.v * dt;
+                if (roi.x < W + 80 && roi.y > -80) vePhi(ctx, roi.x, roi.y, roi.goc, kichThuoc);
+            } else {
+                if (tt.giaiDoan === "cuoc" && !giamChuyenDong) py += Math.sin(now / 350) * 3;
+                vePhi(ctx, px, py, goc, kichThuoc);
+            }
+        }
+
+        // ======== Vòng lặp chính ========
+        function vong(now) {
+            if (tt.giaiDoan === "bay") {
+                const t = Math.max(0, (now - tt.batDau) / 1000);
+                const m = bayTheoTime(t);
+                if (m >= tt.diemNo) {
+                    bayMat();
+                } else {
+                    tt.t = t;
+                    tt.m = m;
+                    capNhatNutRut();
+                }
+            }
+            ve(now);
+            requestAnimationFrame(vong);
+        }
+
+        // ======== Khởi động ========
+        tai();
+        veCau();
+        datTin(tt.soDu < MENH_GIA_NHO_NHAT ? "" : "Chọn mức cược rồi bấm Cất cánh");
+        capNhat();
+        requestAnimationFrame(vong);
+    </script>
+</body>
+</html>
