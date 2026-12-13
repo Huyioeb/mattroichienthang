@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quay hũ - Hcoin</title>
+    <style>
+        :root {
+            --nen: #0d2217;
+            --mat-ban: #1d4a30;
+            --bang: #163a26;
+            --troi: #0f2c1c;
+            --xuc-xac: #f6f1e4;
+            --tai: #e0b341;
+            --xiu: #7fc4d6;
+            --chu: #f6f1e4;
+            --chu-phu: rgba(246, 241, 228, 0.6);
+            --thang: #a6e39a;
+            --thua: #f09c8c;
+            --vang-vien: #c99a2e;
+            /* 1u = 1% chiều rộng khung 16:9 (khung luôn vừa khít màn hình) */
+            --u: min(1vw, 1.7778vh);
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: var(--nen);
+            color: var(--chu);
+            font-family: Georgia, "Times New Roman", serif;
+            overflow: hidden;
+        }
+
+        body { display: flex; align-items: center; justify-content: center; }
+
+        button { font-family: inherit; cursor: pointer; }
+        button:focus-visible { outline: 3px solid var(--tai); outline-offset: 3px; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Khung 16:9 */
+        .khung {
+            width: calc(var(--u) * 100);
+            height: calc(var(--u) * 56.25);
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            background: var(--mat-ban);
+        }
+
+        /* ---------- 2/3 bên trái: hũ (nhìn từ trên xuống) + cược ---------- */
+        .khu-hu {
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 2) calc(var(--u) * 2.4);
+            gap: calc(var(--u) * 1.1);
+            min-width: 0;
+        }
+
+        .dau { display: flex; align-items: center; justify-content: space-between; }
+        h1 { margin: 0; font-size: calc(var(--u) * 3.6); }
+
+        .so-du { text-align: right; line-height: 1.15; }
+        .so-du .nhan { display: block; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
+        .so-du strong { font-size: calc(var(--u) * 3); color: var(--tai); }
+
+        .san {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(246, 241, 228, 0.07), transparent 60%),
+                var(--troi);
+            border-radius: calc(var(--u) * 2);
+            box-shadow: inset 0 0 0 2px rgba(246, 241, 228, 0.12);
+            overflow: hidden;
+        }
+
+        /* Hũ nhìn từ trên xuống: một vòng tròn */
+        .hu {
+            position: relative;
+            width: calc(var(--u) * 26);
+            height: calc(var(--u) * 26);
+        }
+
+        .thanh {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #b8392d, #7d2a22 55%, #4a140f 100%);
+            box-shadow:
+                inset 0 0 0 calc(var(--u) * 0.8) var(--vang-vien),
+                inset 0 0 0 calc(var(--u) * 1.3) #5a1912,
+                0 calc(var(--u) * 1.4) calc(var(--u) * 2.6) rgba(0, 0, 0, 0.55);
+        }
+        .thanh::after {
+            content: "";
+            position: absolute;
+            inset: 6.5%;
+            border-radius: 50%;
+            border: calc(var(--u) * 0.25) dashed rgba(224, 179, 65, 0.55);
+        }
+
+        /* Lòng hũ: nơi hệ số nằm bên trong */
+        .ruot {
+            position: absolute;
+            inset: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 38%, #2c1611, #0b0504 80%);
+            box-shadow:
+                inset 0 calc(var(--u) * 0.8) calc(var(--u) * 1.8) rgba(0, 0, 0, 0.85),
+                0 0 0 calc(var(--u) * 0.4) var(--vang-vien);
+        }
+        .ruot-chu {
+            font-size: calc(var(--u) * 6.6);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--chu);
+        }
+        .ruot-chu.lo   { color: var(--thua); text-shadow: 0 0 calc(var(--u) * 1.6) rgba(240, 156, 140, 0.55); }
+        .ruot-chu.vua  { color: var(--tai);  text-shadow: 0 0 calc(var(--u) * 1.6) rgba(224, 179, 65, 0.55); }
+        .ruot-chu.lon  { color: var(--thang); text-shadow: 0 0 calc(var(--u) * 2.2) rgba(166, 227, 154, 0.7); }
+
+        /* Nắp hũ: --p = 0 đậy kín, 1 = đã kéo hẳn sang phải */
+        .nap {
+            --p: 0;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #a43328, #6e231c 60%, #4a140f);
+            box-shadow:
+                inset 0 0 0 calc(var(--u) * 0.8) var(--vang-vien),
+                inset 0 0 0 calc(var(--u) * 1.3) #5a1912,
+                0 calc(var(--u) * 1) calc(var(--u) * 2) rgba(0, 0, 0, 0.5);
+            transform: translateX(calc(var(--p) * var(--u) * 27));
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .nap.dong { transition: transform 0.5s cubic-bezier(0.3, 1, 0.4, 1); }
+        .nap.keo-duoc { cursor: grab; animation: goi-y 1s ease-in-out infinite; }
+        .nap.dang-keo { cursor: grabbing; animation: none; }
+
+        @keyframes goi-y {
+            0%, 100% { filter: brightness(1); }
+            50%      { filter: brightness(1.25); }
+        }
+
+        /* hoa văn + núm nắp */
+        .nap::before {
+            content: "";
+            position: absolute;
+            inset: 13%;
+            border-radius: 50%;
+            border: calc(var(--u) * 0.25) dashed rgba(224, 179, 65, 0.55);
+        }
+        .nap::after {
+            content: "";
+            position: absolute;
+            width: calc(var(--u) * 5);
+            height: calc(var(--u) * 5);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #f3d98a, #b98a1f);
+            box-shadow: 0 calc(var(--u) * 0.3) calc(var(--u) * 0.7) rgba(0, 0, 0, 0.45);
+        }
+
+        /* Đồng hồ đếm ngược nằm trên nắp, trượt theo nắp */
+        .dem {
+            position: relative;
+            z-index: 1;
+            width: calc(var(--u) * 9);
+            height: calc(var(--u) * 9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: calc(var(--u) * 5.2);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--chu);
+            background: rgba(13, 34, 23, 0.88);
+            border: calc(var(--u) * 0.4) solid var(--chu);
+            pointer-events: none;
+        }
+        .dem.mo { color: var(--tai); border-color: var(--tai); animation: nhap 1s ease-in-out infinite; }
+        @keyframes nhap {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.1); }
+        }
+
+        .tin {
+            min-height: 2.6em;
+            font-size: calc(var(--u) * 1.6);
+            text-align: center;
+            line-height: 1.3;
+        }
+        .tin.thang { color: var(--thang); }
+        .tin.thua  { color: var(--thua); }
+
+        /* Thanh cược nằm phía dưới */
+        .dieu-khien, .het-tien {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--u) * 2);
+            height: calc(var(--u) * 6.6);
+        }
+
+        .chips { display: flex; gap: calc(var(--u) * 1.2); flex-shrink: 0; }
+
+        .chip {
+            width: calc(var(--u) * 5);
+            height: calc(var(--u) * 5);
+            border-radius: 50%;
+            font-size: calc(var(--u) * 1.7);
+            font-weight: 700;
+            color: var(--nen);
+            border: calc(var(--u) * 0.4) dashed rgba(13, 34, 23, 0.55);
+            box-shadow: 0 calc(var(--u) * 0.4) 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s;
+        }
+        .chip:active:not(:disabled) { transform: translateY(calc(var(--u) * 0.3)); }
+        .chip[data-gia-tri="10"] { background: var(--xuc-xac); }
+        .chip[data-gia-tri="20"] { background: var(--xiu); }
+        .chip[data-gia-tri="50"] { background: var(--tai); }
+
+        .cuoc-cot {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: calc(var(--u) * 0.5);
+            flex-shrink: 0;
+            min-width: calc(var(--u) * 13);
+        }
+        .cuoc { font-size: calc(var(--u) * 1.6); white-space: nowrap; }
+        .cuoc b { color: var(--tai); font-size: calc(var(--u) * 2.2); }
+
+        .phu {
+            padding: calc(var(--u) * 0.4) calc(var(--u) * 1.4);
+            font-size: calc(var(--u) * 1.3);
+            color: var(--chu);
+            background: transparent;
+            border: 1px solid rgba(246, 241, 228, 0.4);
+            border-radius: 999px;
+        }
+        .phu:hover:not(:disabled) { background: rgba(246, 241, 228, 0.1); }
+
+        .nut-chinh {
+            flex: 1;
+            min-width: 0;
+            padding: calc(var(--u) * 1.5) calc(var(--u) * 2);
+            font-size: calc(var(--u) * 2.2);
+            font-weight: 700;
+            color: var(--nen);
+            background: var(--xuc-xac);
+            border: none;
+            border-radius: 999px;
+            box-shadow: 0 calc(var(--u) * 0.5) 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+        }
+        .nut-chinh:hover:not(:disabled) { background: #fff; }
+        .nut-chinh:active:not(:disabled) {
+            transform: translateY(calc(var(--u) * 0.4));
+            box-shadow: 0 calc(var(--u) * 0.1) 0 rgba(0, 0, 0, 0.3);
+        }
+        .nut-chinh.mo-hu { background: var(--tai); }
+        .nut-chinh.mo-hu:hover:not(:disabled) { background: #f0c75a; }
+
+        /* Hết tiền */
+        .het-tien { justify-content: space-between; }
+        .het-tien h2 { margin: 0; font-size: calc(var(--u) * 2.2); }
+        .het-tien p { margin: 0; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
+        .dem-nguoc {
+            font-size: calc(var(--u) * 4.4);
+            font-weight: 700;
+            color: var(--tai);
+            font-variant-numeric: tabular-nums;
+        }
+        .het-tien .nut-chinh { flex: 0 0 auto; width: calc(var(--u) * 22); font-size: calc(var(--u) * 1.9); }
+
+        /* ---------- 1/3 bên phải: cầu ---------- */
+        .bieu-do {
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 3) calc(var(--u) * 2.4);
+            background: var(--bang);
+            border-left: 2px solid rgba(246, 241, 228, 0.1);
+            min-width: 0;
+        }
+        .bieu-do h2 { margin: 0 0 calc(var(--u) * 0.4); font-size: calc(var(--u) * 2.2); }
+        .bieu-do p { margin: 0 0 calc(var(--u) * 2); font-size: calc(var(--u) * 1.4); color: var(--chu-phu); }
+        #bieuDo { flex: 1; width: 100%; min-height: 0; }
+        #bieuDo text { font-family: Georgia, "Times New Roman", serif; fill: var(--chu-phu); }
+        #bieuDo .nhan-diem { fill: var(--chu); font-weight: 700; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nap.keo-duoc, .dem.mo { animation: none; }
+            .nap.dong { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="khung">
+        <main class="khu-hu">
+            <header class="dau">
+                <h1>Quay hũ</h1>
+                <div class="so-du">
+                    <span class="nhan">Hcoin (tiền ảo trong game)</span>
+                    <strong id="soDu">0</strong>
+                </div>
+            </header>
+
+            <div class="san">
+                <div class="hu" id="hu">
+                    <div class="thanh"></div>
+                    <div class="ruot"><span class="ruot-chu" id="ruotChu"></span></div>
+                    <div class="nap" id="nap">
+                        <div class="dem" id="dem" hidden>5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tin" id="tin"></div>
+
+            <section class="dieu-khien" id="dieuKhien">
+                <div class="chips">
+                    <button class="chip" data-gia-tri="10" aria-label="Thêm 10 Hcoin">10</button>
+                    <button class="chip" data-gia-tri="20" aria-label="Thêm 20 Hcoin">20</button>
+                    <button class="chip" data-gia-tri="50" aria-label="Thêm 50 Hcoin">50</button>
+                </div>
+                <div class="cuoc-cot">
+                    <div class="cuoc">Cược <b id="soCuoc">0</b> Hcoin</div>
+                    <button class="phu" id="nutXoa">Xóa cược</button>
+                </div>
+                <button class="nut-chinh" id="nutChinh">Quay</button>
+            </section>
+
+            <section class="het-tien" id="hetTien" hidden>
+                <div>
+                    <h2>Bạn đã hết Hcoin</h2>
+                    <p>Chờ hết giờ để nhận Hcoin miễn phí</p>
+                </div>
+                <div class="dem-nguoc" id="demNguoc">03:00</div>
+                <button class="nut-chinh" id="nutNhan" disabled>Nhận 100 Hcoin</button>
+            </section>
+        </main>
+
+        <aside class="bieu-do">
+            <h2>Cầu 7 lần quay gần nhất</h2>
+            <p>Hệ số nhân mỗi lần mở hũ. Dưới đường 1x là lỗ, vùng vàng nhạt là 1.1x đến 1.7x.</p>
+            <svg id="bieuDo" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet"></svg>
+        </aside>
+    </div>
+
+    <script>
+        // ======== Cấu hình ========
+        const SO_DU_BAN_DAU = 100;
+        const THUONG_HET_TIEN = 100;
+        const THOI_GIAN_CHO = 3 * 60 * 1000;   // 3 phút
+        const MENH_GIA_NHO_NHAT = 10;
+        const SO_LAN_CAU = 7;
+        const THOI_GIAN_LAC = 2400;            // ms hũ lắc qua lại trước khi đứng yên
+        const GIAY_CHO_MO = 5;                 // đếm ngược sau khi hũ dừng, chưa được mở
+        const GIAY_TU_MO = 3;                  // đến lượt người chơi mở, quá hạn máy tự mở
+        const TRUOT_HET = 0.88;                // kéo nắp quá mức này thì tính là đã mở
+
+        // Bảng hệ số. Tổng xác suất = 1.
+        //   30%: hệ số dưới 1   (lỗ)
+        //   50%: hệ số 1.1 đến 1.7 (lời nhỏ, mỗi mức bằng nhau)
+        //   20%: hệ số trên 1.7 (lời lớn)
+        const BANG_HE_SO = [
+            // nhóm lỗ: 30%
+            { m: 0,   xs: 0.06 },
+            { m: 0.3, xs: 0.08 },
+            { m: 0.5, xs: 0.08 },
+            { m: 0.8, xs: 0.08 },
+            // nhóm lời nhỏ: 50%
+            { m: 1.1, xs: 0.5 / 7 },
+            { m: 1.2, xs: 0.5 / 7 },
+            { m: 1.3, xs: 0.5 / 7 },
+            { m: 1.4, xs: 0.5 / 7 },
+            { m: 1.5, xs: 0.5 / 7 },
+            { m: 1.6, xs: 0.5 / 7 },
+            { m: 1.7, xs: 0.5 / 7 },
+            // nhóm lời lớn: 20%
+            { m: 2,   xs: 0.12 },
+            { m: 3,   xs: 0.05 },
+            { m: 5,   xs: 0.025 },
+            { m: 10,  xs: 0.005 }
+        ];
+
+        function chonHeSo() {
+            let r = Math.random();
+            for (const o of BANG_HE_SO) {
+                if (r < o.xs) return o.m;
+                r -= o.xs;
+            }
+            return BANG_HE_SO[BANG_HE_SO.length - 1].m;
+        }
+
+        // ======== Trạng thái ========
+        const tt = {
+            soDu: SO_DU_BAN_DAU,
+            cuoc: 0,
+            giaiDoan: "cuoc",   // cuoc -> quay -> cho -> mo -> cuoc
+            heSo: 1,
+            p: 0,               // độ kéo nắp, 0..1
+            dangMo: false,      // nắp đang tự trượt ra
+            timer: null,
+            hanNhan: null
+        };
+        const cau = [];          // hệ số các lần quay gần nhất (cũ -> mới)
+        const dinhDang = n => n.toLocaleString("vi-VN");
+        const dinhDangX = m => m.toFixed(2) + "x";
+        const tienTra = (cuoc, m) => Math.floor(Math.round(cuoc * m * 100) / 100);
+        const nhom = m => (m < 1 ? "lo" : m <= 1.7 ? "vua" : "lon");
+        const nhanHeSo = m => "x" + m.toFixed(m % 1 === 0 ? 0 : 1);
+
+        // ======== Lưu trữ: dùng chung số dư với các game khác ========
+        function luu() {
+            try {
+                localStorage.setItem("hcoin_v2_so_du", String(tt.soDu));
+                if (tt.hanNhan) localStorage.setItem("hcoin_v2_han_nhan", String(tt.hanNhan));
+                else localStorage.removeItem("hcoin_v2_han_nhan");
+            } catch (e) {}
+        }
+        function tai() {
+            try {
+                const sd = parseInt(localStorage.getItem("hcoin_v2_so_du"), 10);
+                if (!isNaN(sd) && sd >= 0) tt.soDu = sd;
+                const han = parseInt(localStorage.getItem("hcoin_v2_han_nhan"), 10);
+                if (!isNaN(han)) tt.hanNhan = han;
+            } catch (e) {}
+            if (tt.soDu < MENH_GIA_NHO_NHAT && !tt.hanNhan) tt.hanNhan = Date.now() + THOI_GIAN_CHO;
+            if (tt.soDu >= MENH_GIA_NHO_NHAT) tt.hanNhan = null;
+        }
+
+        // ======== Phần tử ========
+        const $ = id => document.getElementById(id);
+        const elSoDu = $("soDu"), elSoCuoc = $("soCuoc"), elTin = $("tin");
+        const nutChinh = $("nutChinh"), nutXoa = $("nutXoa");
+        const elDieuKhien = $("dieuKhien"), elHetTien = $("hetTien");
+        const elDemNguoc = $("demNguoc"), nutNhan = $("nutNhan");
+        const cacChip = document.querySelectorAll(".chip");
+        const elHu = $("hu"), elNap = $("nap"), elDem = $("dem"), elRuotChu = $("ruotChu");
+        const svg = $("bieuDo");
+        const NS = "http://www.w3.org/2000/svg";
+        const giamChuyenDong = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function datTin(chu, loai) {
+            elTin.textContent = chu;
+            elTin.className = "tin" + (loai ? " " + loai : "");
+        }
+
+        function capNhat() {
+            elSoDu.textContent = dinhDang(tt.soDu);
+            elSoCuoc.textContent = dinhDang(tt.cuoc);
+
+            const dangCuoc = tt.giaiDoan === "cuoc";
+            const hetTien = dangCuoc && tt.soDu < MENH_GIA_NHO_NHAT;
+            elDieuKhien.hidden = hetTien;
+            elHetTien.hidden = !hetTien;
+
+            cacChip.forEach(c => {
+                c.disabled = !dangCuoc || tt.cuoc + Number(c.dataset.giaTri) > tt.soDu;
+            });
+            nutXoa.disabled = !dangCuoc || tt.cuoc === 0;
+
+            nutChinh.classList.toggle("mo-hu", tt.giaiDoan === "mo");
+            if (tt.giaiDoan === "cuoc") {
+                nutChinh.textContent = "Quay";
+                nutChinh.disabled = tt.cuoc <= 0;
+            } else if (tt.giaiDoan === "quay") {
+                nutChinh.textContent = "Đang quay...";
+                nutChinh.disabled = true;
+            } else if (tt.giaiDoan === "cho") {
+                nutChinh.textContent = "Chờ mở hũ...";
+                nutChinh.disabled = true;
+            } else {
+                nutChinh.textContent = "Mở hũ";
+                nutChinh.disabled = tt.dangMo;
+            }
+
+            elNap.classList.toggle("keo-duoc", tt.giaiDoan === "mo" && !tt.dangMo);
+            capNhatDemNguoc();
+        }
+
+        // ======== Đếm ngược khi hết tiền ========
+        function capNhatDemNguoc() {
+            if (!tt.hanNhan) return;
+            const con = tt.hanNhan - Date.now();
+            if (con <= 0) {
+                elDemNguoc.textContent = "00:00";
+                nutNhan.disabled = false;
+            } else {
+                const giay = Math.ceil(con / 1000);
+                elDemNguoc.textContent =
+                    String(Math.floor(giay / 60)).padStart(2, "0") + ":" + String(giay % 60).padStart(2, "0");
+                nutNhan.disabled = true;
+            }
+        }
+        setInterval(capNhatDemNguoc, 500);
+
+        nutNhan.addEventListener("click", () => {
+            if (!tt.hanNhan || Date.now() < tt.hanNhan) return;
+            tt.soDu += THUONG_HET_TIEN;
+            tt.hanNhan = null;
+            luu();
+            datTin("Bạn đã nhận " + dinhDang(THUONG_HET_TIEN) + " Hcoin", "thang");
+            capNhat();
+        });
+
+        // ======== Đặt cược ========
+        cacChip.forEach(c => c.addEventListener("click", () => {
+            const gt = Number(c.dataset.giaTri);
+            if (tt.giaiDoan !== "cuoc" || tt.cuoc + gt > tt.soDu) return;
+            tt.cuoc += gt;            // cộng dồn: 20 + 50 = 70 ...
+            capNhat();
+        }));
+        nutXoa.addEventListener("click", () => { tt.cuoc = 0; capNhat(); });
+
+        // ======== Nắp hũ ========
+        function datP(v) {
+            tt.p = Math.max(0, Math.min(1, v));
+            elNap.style.setProperty("--p", tt.p);
+        }
+
+        // ======== Đếm ngược trên nắp ========
+        function huyDem() {
+            if (tt.timer) { clearInterval(tt.timer); tt.timer = null; }
+        }
+        function hienDem(n, loai) {
+            elDem.hidden = false;
+            elDem.textContent = n;
+            elDem.className = "dem" + (loai === "mo" ? " mo" : "");
+            nutChinh.textContent = loai === "mo" ? "Mở hũ (" + n + "s)" : "Chờ mở hũ (" + n + "s)";
+        }
+        function anDem() { elDem.hidden = true; }
+
+        function batDauDem(giay, loai, khiHet) {
+            huyDem();
+            let con = giay;
+            hienDem(con, loai);
+            tt.timer = setInterval(() => {
+                con--;
+                if (con <= 0) { huyDem(); khiHet(); }
+                else hienDem(con, loai);
+            }, 1000);
+        }
+
+        // ======== Hũ lắc qua lại rồi đứng yên ========
+        function lacHu(thoiGian) {
+            return new Promise(xong => {
+                const batDau = performance.now();
+                const tanSo = 2 * Math.PI * 3.6;   // ~3.6 lần qua lại mỗi giây
+                function buoc(now) {
+                    const t = Math.min(1, (now - batDau) / thoiGian);
+                    // Biên độ tăng nhanh lúc đầu rồi giảm dần về 0 để hũ đứng yên hẳn
+                    const vao = Math.min(1, t / 0.08);
+                    const bienDo = vao * Math.pow(1 - t, 1.3);
+                    const pha = Math.sin(tanSo * (now - batDau) / 1000);
+                    const dich = pha * 9 * bienDo;            // % chiều rộng hũ
+                    const xoay = Math.sin(tanSo * 0.8 * (now - batDau) / 1000) * 7 * bienDo; // độ
+                    elHu.style.transform = "translate(" + dich + "%, " + (pha * 2 * bienDo) + "%) rotate(" + xoay + "deg)";
+                    if (t < 1) requestAnimationFrame(buoc);
+                    else { elHu.style.transform = "none"; xong(); }
+                }
+                requestAnimationFrame(buoc);
+            });
+        }
+
+        const nghi = ms => new Promise(r => setTimeout(r, ms));
+
+        // ======== Vòng quay ========
+        async function quay() {
+            if (tt.giaiDoan !== "cuoc" || tt.cuoc <= 0 || tt.cuoc > tt.soDu) return;
+
+            tt.soDu -= tt.cuoc;              // trừ tiền cược; mở hũ xong mới trả lại cược × hệ số
+            luu();
+            tt.giaiDoan = "quay";
+            tt.dangMo = false;
+            datTin("Đang quay hũ...");
+            capNhat();
+
+            // Đậy nắp lại (nếu ván trước đã mở)
+            elNap.classList.add("dong");
+            datP(0);
+            await nghi(550);
+            elNap.classList.remove("dong");
+
+            // Hệ số đã định sẵn và nằm trong lòng hũ, nhưng nắp đang che nên chưa ai thấy
+            tt.heSo = chonHeSo();
+            elRuotChu.textContent = nhanHeSo(tt.heSo);
+            elRuotChu.className = "ruot-chu " + nhom(tt.heSo);
+
+            await lacHu(giamChuyenDong ? 800 : THOI_GIAN_LAC);
+
+            // Hũ đã đứng yên: chờ 5 giây rồi mới được mở
+            tt.giaiDoan = "cho";
+            datTin("Hũ đã dừng. Chuẩn bị mở hũ sau " + GIAY_CHO_MO + " giây...");
+            capNhat();
+            batDauDem(GIAY_CHO_MO, "cho", batDauMo);
+        }
+
+        // Đến lượt người chơi tự tay mở hũ
+        function batDauMo() {
+            tt.giaiDoan = "mo";
+            datTin("Đến lượt bạn! Kéo nắp sang phải để mở hũ, hoặc bấm \"Mở hũ\". Không mở sẽ tự mở sau " + GIAY_TU_MO + " giây.");
+            capNhat();
+            batDauDem(GIAY_TU_MO, "mo", () => moTuDong(900));
+        }
+
+        // Nắp tự trượt ra từ từ (khi bấm nút hoặc khi hết giờ)
+        function moTuDong(thoiGian) {
+            if (tt.giaiDoan !== "mo" || tt.dangMo) return;
+            tt.dangMo = true;
+            keo = null;
+            elNap.classList.remove("dang-keo");
+            huyDem();
+            anDem();
+            capNhat();
+
+            const p0 = tt.p;
+            const tg = Math.max(200, thoiGian * (1 - p0));
+            const batDau = performance.now();
+            const buoc = now => {
+                const t = Math.min(1, (now - batDau) / tg);
+                const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                datP(p0 + (1 - p0) * e);
+                if (t < 1) requestAnimationFrame(buoc);
+                else hoanTat();
+            };
+            requestAnimationFrame(buoc);
+        }
+
+        nutChinh.addEventListener("click", () => {
+            if (tt.giaiDoan === "cuoc") quay();
+            else if (tt.giaiDoan === "mo") moTuDong(1500);
+        });
+
+        // Kéo nắp bằng chuột / ngón tay (chỉ được kéo khi đến lượt mở)
+        let keo = null;
+        elNap.addEventListener("pointerdown", e => {
+            if (tt.giaiDoan !== "mo" || tt.dangMo) return;
+            elNap.setPointerCapture(e.pointerId);
+            elNap.classList.add("dang-keo");
+            keo = {
+                x: e.clientX,
+                p: tt.p,
+                dai: elHu.getBoundingClientRect().width * (27 / 26)
+            };
+        });
+        elNap.addEventListener("pointermove", e => {
+            if (!keo || tt.dangMo) return;
+            datP(keo.p + (e.clientX - keo.x) / keo.dai);
+        });
+        function thaChuot() {
+            if (!keo) return;
+            keo = null;
+            elNap.classList.remove("dang-keo");
+            if (tt.giaiDoan === "mo" && !tt.dangMo && tt.p >= TRUOT_HET) hoanTat();
+        }
+        elNap.addEventListener("pointerup", thaChuot);
+        elNap.addEventListener("pointercancel", thaChuot);
+
+        // Hũ đã mở: tính tiền
+        function hoanTat() {
+            if (tt.giaiDoan !== "mo") return;
+            huyDem();
+            anDem();
+            keo = null;
+            elNap.classList.remove("dang-keo");
+            elNap.classList.add("dong");     // đẩy nắp trượt hẳn ra khỏi hũ
+            datP(1);
+
+            const heSo = tt.heSo;
+            const cuoc = tt.cuoc;
+            const tien = tienTra(cuoc, heSo);
+            tt.soDu += tien;
+
+            if (heSo === 0) {
+                datTin("Hũ rỗng! Bạn mất " + dinhDang(cuoc) + " Hcoin.", "thua");
+            } else if (tien > cuoc) {
+                datTin("Hệ số " + dinhDangX(heSo) + ": nhận " + dinhDang(tien) + " Hcoin (+" + dinhDang(tien - cuoc) + ").", "thang");
+            } else {
+                datTin("Hệ số " + dinhDangX(heSo) + ": chỉ nhận lại " + dinhDang(tien) + " Hcoin (-" + dinhDang(cuoc - tien) + ").", "thua");
+            }
+
+            cau.push(heSo);
+            if (cau.length > SO_LAN_CAU) cau.shift();
+            veCau();
+
+            // Giữ mức cược cũ để quay tiếp nhanh, nhưng không vượt số dư
+            tt.cuoc = Math.min(cuoc, Math.floor(tt.soDu / MENH_GIA_NHO_NHAT) * MENH_GIA_NHO_NHAT);
+            if (tt.soDu < MENH_GIA_NHO_NHAT) tt.hanNhan = Date.now() + THOI_GIAN_CHO;
+            tt.giaiDoan = "cuoc";
+            tt.dangMo = false;
+            luu();
+            capNhat();
+        }
+
+        // ======== Cầu: biểu đồ đoạn thẳng các lần quay gần nhất ========
+        function them(ten, thuocTinh, noiDung) {
+            const el = document.createElementNS(NS, ten);
+            for (const k in thuocTinh) el.setAttribute(k, thuocTinh[k]);
+            if (noiDung !== undefined) el.textContent = noiDung;
+            svg.appendChild(el);
+            return el;
+        }
+
+        function veCau() {
+            svg.innerHTML = "";
+            const W = 400, H = 520;
+            const le = { trai: 50, phai: 24, tren: 28, duoi: 40 };
+            const rong = W - le.trai - le.phai;
+            const cao = H - le.tren - le.duoi;
+            const MAX = 10;
+
+            // Thang căn bậc hai để các mức 0.3 - 1.7 vẫn tách rõ dù có lúc ra 10x
+            const y = v => le.tren + cao * (1 - Math.sqrt(Math.min(Math.max(v, 0), MAX) / MAX));
+            const x = i => le.trai + rong * i / (SO_LAN_CAU - 1);
+
+            // Vùng 1.1x - 1.7x
+            them("rect", {
+                x: le.trai, y: y(1.7), width: rong, height: y(1.1) - y(1.7),
+                fill: "rgba(224,179,65,0.12)"
+            });
+
+            // Lưới ngang + nhãn trục Y
+            [0, 1, 2, 5, 10].forEach(v => {
+                them("line", {
+                    x1: le.trai, x2: W - le.phai, y1: y(v), y2: y(v),
+                    stroke: v === 1 ? "#e0b341" : "rgba(246,241,228,0.12)",
+                    "stroke-width": v === 1 ? 1.5 : 1,
+                    "stroke-dasharray": v === 1 ? "6 5" : "none"
+                });
+                them("text", { x: le.trai - 10, y: y(v) + 5, "text-anchor": "end", "font-size": 15 }, v + "x");
+            });
+            them("text", { x: W - le.phai, y: y(1) - 8, "text-anchor": "end", "font-size": 13, fill: "#e0b341" }, "Hòa vốn");
+
+            for (let i = 0; i < SO_LAN_CAU; i++) {
+                them("text", { x: x(i), y: H - 14, "text-anchor": "middle", "font-size": 14 }, i + 1);
+            }
+
+            if (cau.length === 0) {
+                them("text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 17 }, "Chưa có lần quay nào");
+                return;
+            }
+
+            const batDau = SO_LAN_CAU - cau.length;
+
+            them("polyline", {
+                points: cau.map((v, i) => x(batDau + i) + "," + y(v)).join(" "),
+                fill: "none", stroke: "#f6f1e4", "stroke-width": 3,
+                "stroke-linejoin": "round", "stroke-linecap": "round"
+            });
+
+            cau.forEach((v, i) => {
+                const g = nhom(v);
+                const mau = g === "lo" ? "#f09c8c" : g === "vua" ? "#e0b341" : "#a6e39a";
+                const cx = x(batDau + i), cy = y(v);
+                them("circle", { cx, cy, r: 8, fill: mau, stroke: "#163a26", "stroke-width": 3 });
+                them("text", {
+                    x: cx, y: cy - 16 < le.tren ? cy + 28 : cy - 16,
+                    "text-anchor": "middle", "font-size": 14, class: "nhan-diem"
+                }, v.toFixed(v % 1 === 0 ? 0 : 1));
+            });
+        }
+
+        // ======== Khởi động ========
+        tai();
+        veCau();
+        datTin(tt.soDu < MENH_GIA_NHO_NHAT ? "" : "Chọn mức cược rồi bấm Quay");
+        capNhat();
+    </script>
+</body>
+</html>
