@@ -39,7 +39,6 @@
         button:focus-visible { outline: 3px solid var(--tai); outline-offset: 3px; }
         button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        /* Khung 16:9 */
         .khung {
             width: calc(var(--u) * 100);
             height: calc(var(--u) * 56.25);
@@ -48,7 +47,6 @@
             background: var(--mat-ban);
         }
 
-        /* ---------- 2/3 bên trái: bầu trời + cược ---------- */
         .khu-bay {
             display: flex;
             flex-direction: column;
@@ -83,7 +81,6 @@
         .tin.thang { color: var(--thang); }
         .tin.thua  { color: var(--thua); }
 
-        /* Thanh cược nằm phía dưới */
         .dieu-khien, .het-tien {
             display: flex;
             align-items: center;
@@ -151,7 +148,6 @@
         .nut-chinh.rut { background: var(--tai); }
         .nut-chinh.rut:hover:not(:disabled) { background: #f0c75a; }
 
-        /* Hết tiền */
         .het-tien { justify-content: space-between; }
         .het-tien h2 { margin: 0; font-size: calc(var(--u) * 2.2); }
         .het-tien p { margin: 0; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
@@ -163,7 +159,6 @@
         }
         .het-tien .nut-chinh { flex: 0 0 auto; width: calc(var(--u) * 22); font-size: calc(var(--u) * 1.9); }
 
-        /* ---------- 1/3 bên phải: cầu (biểu đồ) ---------- */
         .bieu-do {
             display: flex;
             flex-direction: column;
@@ -225,24 +220,22 @@
     </div>
 
     <script>
-        // ======== Cấu hình ========
+
         const SO_DU_BAN_DAU = 100;
         const THUONG_HET_TIEN = 100;
-        const THOI_GIAN_CHO = 3 * 60 * 1000;   // 3 phút
+        const THOI_GIAN_CHO = 1 * 60 * 1000;
         const MENH_GIA_NHO_NHAT = 10;
-        const K = 0.15;                        // tốc độ bay: bội số = e^(K * giây)
-        const SO_LAN_CAU = 7;                  // số lần hiện trên biểu đồ
-        const THOI_GIAN_NGHI = 2500;           // ms nghỉ giữa các ván
+        const K = 0.15;               
+        const SO_LAN_CAU = 7;       
+        const THOI_GIAN_NGHI = 2500;      
 
-        // Phân bố điểm máy bay "bay mất" (tổng xác suất = 1).
-        // mu > 1 làm giá trị thấp xuất hiện nhiều hơn trong khoảng đó.
         const PHAN_BO = [
-            { xs: 0.10, min: 1.01, max: 1.50, mu: 1 },     // rơi sớm
-            { xs: 0.15, min: 1.50, max: 2.00, mu: 1 },     // tổng cộng 25% không qua nổi 2x
-            { xs: 0.50, min: 2.00, max: 3.00, mu: 1 },     // phổ biến nhất: 2x - 3x
+            { xs: 0.10, min: 1.01, max: 1.50, mu: 1 },   
+            { xs: 0.15, min: 1.50, max: 2.00, mu: 1 },    
+            { xs: 0.50, min: 2.00, max: 3.00, mu: 1 },    
             { xs: 0.20, min: 3.00, max: 5.00, mu: 1.5 },
-            { xs: 0.04, min: 5.00, max: 10.00, mu: 1.8 },  // hiếm: chạm 5x
-            { xs: 0.01, min: 10.00, max: 20.00, mu: 1.8 }  // cực kỳ hiếm: chạm 10x
+            { xs: 0.04, min: 5.00, max: 10.00, mu: 1.8 },
+            { xs: 0.01, min: 10.00, max: 20.00, mu: 1.8 }
         ];
 
         const lam2 = x => Math.round(x * 100) / 100;
@@ -256,7 +249,6 @@
             return 2.5;
         }
 
-        // ======== Trạng thái ========
         const tt = {
             soDu: SO_DU_BAN_DAU,
             cuoc: 0,
