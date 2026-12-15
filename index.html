@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sảnh game - Hcoin</title>
+    <style>
+        :root {
+            --nen: #0d2217;
+            --mat-ban: #1d4a30;
+            --bang: #163a26;
+            --troi: #0f2c1c;
+            --xuc-xac: #f6f1e4;
+            --tai: #e0b341;
+            --xiu: #7fc4d6;
+            --chu: #f6f1e4;
+            --chu-phu: rgba(246, 241, 228, 0.6);
+            --thang: #a6e39a;
+            --thua: #f09c8c;
+            --nguy-hiem: #d9553f;
+            /* 1u = 1% chiều rộng khung 16:9 (khung luôn vừa khít màn hình) */
+            --u: min(1vw, 1.7778vh);
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: var(--nen);
+            color: var(--chu);
+            font-family: Georgia, "Times New Roman", serif;
+            overflow: hidden;
+        }
+        body { display: flex; align-items: center; justify-content: center; }
+
+        button { font-family: inherit; cursor: pointer; }
+        button:focus-visible, a:focus-visible { outline: 3px solid var(--tai); outline-offset: 3px; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Khung 16:9 */
+        .khung {
+            position: relative;
+            width: calc(var(--u) * 100);
+            height: calc(var(--u) * 56.25);
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 2.6) calc(var(--u) * 3);
+            background: var(--mat-ban);
+            overflow: hidden;
+        }
+
+        /* ---------- Thanh trên: Player | Hcoin | Setting ---------- */
+        .thanh-tren {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: calc(var(--u) * 2);
+        }
+
+        .hop {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: calc(var(--u) * 6.8);
+            padding: calc(var(--u) * 0.8) calc(var(--u) * 2.6);
+            color: var(--chu);
+            background: var(--troi);
+            border: calc(var(--u) * 0.3) solid rgba(246, 241, 228, 0.5);
+            border-radius: calc(var(--u) * 1.6);
+            font-size: calc(var(--u) * 2.6);
+            line-height: 1.15;
+            text-align: left;
+        }
+        button.hop { transition: background 0.12s, border-color 0.12s; }
+        button.hop:hover { background: rgba(246, 241, 228, 0.1); border-color: var(--tai); }
+        .hop small { display: block; font-size: calc(var(--u) * 1.2); color: var(--chu-phu); }
+        .hop b { font-weight: 700; }
+
+        .hop-hcoin { align-items: center; text-align: center; min-width: calc(var(--u) * 28); }
+        .hop-hcoin b { color: var(--tai); font-size: calc(var(--u) * 3.2); font-variant-numeric: tabular-nums; }
+        .het-tien { margin-top: calc(var(--u) * 0.4); font-size: calc(var(--u) * 1.3); color: var(--thua); }
+        .het-tien button {
+            margin-left: calc(var(--u) * 0.8);
+            padding: calc(var(--u) * 0.2) calc(var(--u) * 1.2);
+            font-size: calc(var(--u) * 1.3);
+            font-weight: 700;
+            color: var(--nen);
+            background: var(--tai);
+            border: none;
+            border-radius: 999px;
+        }
+
+        /* ---------- Các trò chơi ---------- */
+        .luoi {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: calc(var(--u) * 2.4);
+            margin-top: calc(var(--u) * 3);
+        }
+
+        .game {
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 2) calc(var(--u) * 1.8);
+            color: var(--chu);
+            text-decoration: none;
+            background: var(--troi);
+            border: calc(var(--u) * 0.3) solid rgba(246, 241, 228, 0.4);
+            border-radius: calc(var(--u) * 2);
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .game:hover {
+            transform: translateY(calc(var(--u) * -0.8));
+            border-color: var(--tai);
+            box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.35);
+        }
+        .game h2 { margin: 0; font-size: calc(var(--u) * 3); line-height: 1.1; }
+        .game svg {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            margin: calc(var(--u) * 1.2) 0;
+        }
+        .game p { margin: 0 0 calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.5); color: var(--chu-phu); line-height: 1.3; }
+        .game .vao {
+            align-self: flex-start;
+            padding: calc(var(--u) * 0.6) calc(var(--u) * 2);
+            font-size: calc(var(--u) * 1.7);
+            font-weight: 700;
+            color: var(--nen);
+            background: var(--xuc-xac);
+            border-radius: 999px;
+        }
+
+        /* ---------- Cửa sổ Player / Setting ---------- */
+        .lop {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(6, 16, 11, 0.8);
+        }
+        .bang {
+            width: calc(var(--u) * 52);
+            max-height: calc(var(--u) * 48);
+            display: flex;
+            flex-direction: column;
+            padding: calc(var(--u) * 2.4);
+            background: var(--bang);
+            border: calc(var(--u) * 0.3) solid rgba(246, 241, 228, 0.4);
+            border-radius: calc(var(--u) * 2);
+        }
+        .bang-dau {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: calc(var(--u) * 1.6);
+        }
+        .bang-dau h2 { margin: 0; font-size: calc(var(--u) * 2.6); }
+        .bang-dau h2 small { display: block; font-size: calc(var(--u) * 1.3); font-weight: 400; color: var(--chu-phu); }
+        .dong {
+            padding: calc(var(--u) * 0.6) calc(var(--u) * 1.6);
+            font-size: calc(var(--u) * 1.5);
+            color: var(--chu);
+            background: transparent;
+            border: 1px solid rgba(246, 241, 228, 0.4);
+            border-radius: 999px;
+        }
+        .dong:hover { background: rgba(246, 241, 228, 0.1); }
+
+        .cuon {
+            overflow-y: auto;
+            min-height: 0;
+            border: 1px solid rgba(246, 241, 228, 0.15);
+            border-radius: calc(var(--u) * 1.2);
+        }
+        table { width: 100%; border-collapse: collapse; font-size: calc(var(--u) * 1.8); }
+        th, td { padding: calc(var(--u) * 1) calc(var(--u) * 1.6); text-align: left; }
+        th {
+            position: sticky;
+            top: 0;
+            font-size: calc(var(--u) * 1.4);
+            font-weight: 400;
+            color: var(--chu-phu);
+            background: var(--troi);
+        }
+        tbody tr + tr td { border-top: 1px solid rgba(246, 241, 228, 0.1); }
+        td:first-child { width: 42%; }
+        .kq { font-weight: 700; }
+        .kq.thang { color: var(--thang); }
+        .kq.thua  { color: var(--thua); }
+        .kq.hoa   { color: var(--chu); }
+        .kq.vua   { color: var(--tai); }
+        .phu-so { margin-left: calc(var(--u) * 1); font-size: calc(var(--u) * 1.4); font-weight: 400; color: var(--chu-phu); }
+        .trong { padding: calc(var(--u) * 4); text-align: center; color: var(--chu-phu); font-size: calc(var(--u) * 1.8); }
+        .ghi-chu { margin: calc(var(--u) * 1.2) 0 0; font-size: calc(var(--u) * 1.3); color: var(--chu-phu); }
+
+        .muc { margin-bottom: calc(var(--u) * 2); }
+        .muc h3 { margin: 0 0 calc(var(--u) * 0.6); font-size: calc(var(--u) * 2); }
+        .muc p { margin: 0 0 calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.6); color: var(--chu-phu); line-height: 1.35; }
+        .nut-nguy-hiem, .nut-phu {
+            padding: calc(var(--u) * 1) calc(var(--u) * 2.6);
+            font-size: calc(var(--u) * 1.8);
+            font-weight: 700;
+            border-radius: 999px;
+        }
+        .nut-nguy-hiem { color: #fff; background: var(--nguy-hiem); border: none; }
+        .nut-nguy-hiem:hover { background: #e8664f; }
+        .nut-phu { color: var(--chu); background: transparent; border: 1px solid rgba(246, 241, 228, 0.5); }
+        .nut-phu:hover { background: rgba(246, 241, 228, 0.1); }
+        .hang-nut { display: flex; gap: calc(var(--u) * 1.4); align-items: center; }
+        .canh-bao { margin: 0 0 calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.7); color: var(--thua); }
+        .xong { margin: calc(var(--u) * 1.2) 0 0; font-size: calc(var(--u) * 1.7); color: var(--thang); }
+    </style>
+</head>
+<body>
+    <div class="khung">
+        <!-- Thanh trên: Player | Hcoin | Setting -->
+        <header class="thanh-tren">
+            <button class="hop" id="nutPlayer" aria-haspopup="dialog">
+                <span id="tenPlayer">Player</span>
+                <small>Xem lịch sử chơi</small>
+            </button>
+
+            <div class="hop hop-hcoin">
+                <span>Hcoin: <b id="soDu">0</b></span>
+                <div class="het-tien" id="hetTien" hidden>
+                    <span id="chuHetTien"></span><button id="nutNhan" hidden>Nhận 100 Hcoin</button>
+                </div>
+            </div>
+
+            <button class="hop" id="nutSetting" aria-haspopup="dialog">Setting</button>
+        </header>
+
+        <!-- Các trò chơi -->
+        <main class="luoi">
+            <a class="game" href="tai_xiu.html">
+                <h2>Tài Xỉu</h2>
+                <svg viewBox="0 0 100 100" role="img" aria-label="Xúc xắc">
+                    <g transform="rotate(-8 28 55)">
+                        <rect x="8" y="35" width="40" height="40" rx="8" fill="#f6f1e4"/>
+                        <g fill="#1b1b1b"><circle cx="19" cy="46" r="3.6"/><circle cx="37" cy="46" r="3.6"/><circle cx="28" cy="55" r="3.6"/><circle cx="19" cy="64" r="3.6"/><circle cx="37" cy="64" r="3.6"/></g>
+                    </g>
+                    <g transform="rotate(10 72 48)">
+                        <rect x="52" y="28" width="40" height="40" rx="8" fill="#f6f1e4"/>
+                        <g fill="#1b1b1b"><circle cx="63" cy="39" r="3.6"/><circle cx="72" cy="48" r="3.6"/><circle cx="81" cy="57" r="3.6"/></g>
+                    </g>
+                </svg>
+                <p>Đoán tổng 3 xúc xắc là Tài hay Xỉu, mở nắp bằng tay.</p>
+                <span class="vao">Chơi ngay</span>
+            </a>
+
+            <a class="game" href="may_bay_b52.html">
+                <h2>B52</h2>
+                <svg viewBox="0 0 100 100" role="img" aria-label="Máy bay B52">
+                    <g transform="translate(50 54) rotate(-14) scale(42)" stroke="#0d2217" stroke-width="0.045" stroke-linejoin="round">
+                        <polygon points="0.15,-0.05 -0.28,-0.5 -0.48,-0.5 -0.22,-0.05" fill="#a89f88"/>
+                        <path d="M1 0.02 Q0.85 -0.15 0.4 -0.14 L-0.85 -0.09 L-0.85 0.09 L0.4 0.14 Q0.85 0.14 1 0.02 Z" fill="#f6f1e4"/>
+                        <polygon points="-0.4,-0.1 -0.82,-0.52 -0.99,-0.52 -0.87,-0.09" fill="#e9e2cf"/>
+                        <polygon points="0.22,0.06 -0.38,0.6 -0.62,0.6 -0.26,0.06" fill="#d9d1bc"/>
+                        <ellipse cx="-0.04" cy="0.3" rx="0.14" ry="0.05" fill="#8f8873"/>
+                        <ellipse cx="-0.2" cy="0.43" rx="0.14" ry="0.05" fill="#8f8873"/>
+                        <ellipse cx="0.66" cy="-0.06" rx="0.11" ry="0.045" fill="#0d2217" stroke="none"/>
+                    </g>
+                </svg>
+                <p>Máy bay càng bay cao hệ số càng lớn. Rút tiền trước khi nó bay mất.</p>
+                <span class="vao">Chơi ngay</span>
+            </a>
+
+            <a class="game" href="quay_hu.html">
+                <h2>Quay hũ</h2>
+                <svg viewBox="0 0 100 100" role="img" aria-label="Chiếc hũ nhìn từ trên xuống">
+                    <defs>
+                        <radialGradient id="thanHu" cx="0.35" cy="0.3" r="0.9">
+                            <stop offset="0" stop-color="#b8392d"/>
+                            <stop offset="0.55" stop-color="#7d2a22"/>
+                            <stop offset="1" stop-color="#4a140f"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="40" fill="url(#thanHu)" stroke="#c99a2e" stroke-width="3"/>
+                    <circle cx="50" cy="50" r="34" fill="none" stroke="#e0b341" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>
+                    <circle cx="50" cy="50" r="25" fill="#140806" stroke="#c99a2e" stroke-width="1.5"/>
+                    <text x="50" y="59" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#e0b341">x2</text>
+                </svg>
+                <p>Kéo nắp hũ để xem hệ số nhân nằm bên trong.</p>
+                <span class="vao">Chơi ngay</span>
+            </a>
+
+            <a class="game" href="baccarat.html">
+                <h2>Baccarat</h2>
+                <svg viewBox="0 0 100 100" role="img" aria-label="Hai lá bài">
+                    <g transform="rotate(-12 33 50)">
+                        <rect x="14" y="22" width="38" height="54" rx="5" fill="#f6f1e4" stroke="#0d2217" stroke-width="1.5"/>
+                        <text x="19" y="37" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#1b1b1b">A</text>
+                        <text x="33" y="60" text-anchor="middle" font-size="22" fill="#1b1b1b">♠</text>
+                    </g>
+                    <g transform="rotate(10 65 52)">
+                        <rect x="46" y="26" width="38" height="54" rx="5" fill="#f6f1e4" stroke="#0d2217" stroke-width="1.5"/>
+                        <text x="51" y="41" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#c0392b">9</text>
+                        <text x="65" y="64" text-anchor="middle" font-size="22" fill="#c0392b">♥</text>
+                    </g>
+                </svg>
+                <p>Người chơi hay Nhà cái có điểm gần 9 hơn thì thắng.</p>
+                <span class="vao">Chơi ngay</span>
+            </a>
+        </main>
+
+        <!-- Cửa sổ nổi -->
+        <div class="lop" id="lop" hidden>
+            <!-- Bảng Player: lịch sử chơi -->
+            <section class="bang" id="bangPlayer" role="dialog" aria-modal="true" aria-labelledby="tieuDePlayer" hidden>
+                <div class="bang-dau">
+                    <h2 id="tieuDePlayer"><span id="tenTrongBang">Player</span><small>Lịch sử chơi</small></h2>
+                    <button class="dong" data-dong>Đóng</button>
+                </div>
+                <div class="cuon">
+                    <table>
+                        <thead><tr><th>Trò chơi</th><th>Kết quả</th></tr></thead>
+                        <tbody id="thanBang"></tbody>
+                    </table>
+                    <div class="trong" id="bangTrong" hidden>Chưa chơi ván nào</div>
+                </div>
+                <p class="ghi-chu">Hiển thị tối đa 50 ván gần nhất.</p>
+            </section>
+
+            <!-- Bảng Setting -->
+            <section class="bang" id="bangSetting" role="dialog" aria-modal="true" aria-labelledby="tieuDeSetting" hidden>
+                <div class="bang-dau">
+                    <h2 id="tieuDeSetting">Setting<small id="thongTinTk"></small></h2>
+                    <button class="dong" data-dong>Đóng</button>
+                </div>
+
+                <div class="muc">
+                    <h3>Xóa tài khoản</h3>
+                    <p>Xóa toàn bộ Hcoin và lịch sử chơi của tài khoản này. Sau khi xóa, bạn nhận ngay một tài khoản mới có sẵn 100 Hcoin.</p>
+                    <button class="nut-nguy-hiem" id="nutXoa">Xóa tài khoản</button>
+
+                    <div id="xacNhan" hidden>
+                        <p class="canh-bao">Bạn chắc chắn muốn xóa? Không thể hoàn tác.</p>
+                        <div class="hang-nut">
+                            <button class="nut-nguy-hiem" id="nutXoaLuon">Xóa luôn</button>
+                            <button class="nut-phu" id="nutHuy">Hủy</button>
+                        </div>
+                    </div>
+                    <p class="xong" id="xongXoa" hidden></p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="hcoin.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const dinhDang = n => n.toLocaleString("vi-VN");
+        const TEN_GAME = {
+            tai_xiu: "Tài xỉu",
+            b52: "Máy bay B52",
+            quay_hu: "Quay hũ",
+            baccarat: "Baccarat"
+        };
+
+        const elSoDu = $("soDu"), elTen = $("tenPlayer");
+        const elHetTien = $("hetTien"), elChuHet = $("chuHetTien"), nutNhan = $("nutNhan");
+        const lop = $("lop"), bangPlayer = $("bangPlayer"), bangSetting = $("bangSetting");
+        let dangMo = null;
+
+        // ======== Thanh trên ========
+        function veThanhTren(tk) {
+            elTen.textContent = tk.ten;
+            elSoDu.textContent = dinhDang(tk.soDu);
+            capNhatHetTien(tk);
+        }
+
+        function capNhatHetTien(tk) {
+            tk = tk || Hcoin.lay();
+            if (tk.soDu >= Hcoin.MENH_GIA_NHO_NHAT || !tk.hanNhan) {
+                elHetTien.hidden = true;
+                return;
+            }
+            elHetTien.hidden = false;
+            const con = tk.hanNhan - Date.now();
+            if (con <= 0) {
+                elChuHet.textContent = "Bạn đã hết Hcoin.";
+                nutNhan.hidden = false;
+            } else {
+                const giay = Math.ceil(con / 1000);
+                elChuHet.textContent = "Hết Hcoin. Nhận thêm sau " +
+                    String(Math.floor(giay / 60)).padStart(2, "0") + ":" + String(giay % 60).padStart(2, "0");
+                nutNhan.hidden = true;
+            }
+        }
+        setInterval(() => capNhatHetTien(), 500);
+
+        nutNhan.addEventListener("click", () => {
+            Hcoin.nhanThuong();
+            veThanhTren(Hcoin.lay());
+        });
+
+        // ======== Bảng lịch sử (Player) ========
+        // Cột 2 tùy từng trò: Tài xỉu / Baccarat hiện thắng, thua; Quay hũ hiện hệ số nhân;
+        // B52 hiện hệ số nhân và có mất tiền hay không.
+        function dinhDangKetQua(m) {
+            let chu = "", lop = "";
+            if (m.game === "tai_xiu" || m.game === "baccarat") {
+                if (m.ketQua === "thang") { chu = "Thắng"; lop = "thang"; }
+                else if (m.ketQua === "hoa") { chu = "Hòa"; lop = "hoa"; }
+                else { chu = "Thua"; lop = "thua"; }
+            } else if (m.game === "quay_hu") {
+                const x = Number(m.heSo);
+                chu = "x" + (x % 1 === 0 ? x : x.toFixed(1));
+                lop = x < 1 ? "thua" : x > 1.7 ? "thang" : "vua";
+            } else if (m.game === "b52") {
+                chu = "x" + Number(m.heSo).toFixed(2) + (m.mat ? " - Mất" : " - Không mất");
+                lop = m.mat ? "thua" : "thang";
+            } else {
+                chu = "-";
+            }
+            return { chu, lop };
+        }
+
+        function veLichSu() {
+            const tk = Hcoin.lay();
+            $("tenTrongBang").textContent = tk.ten;
+            const than = $("thanBang");
+            than.innerHTML = "";
+            $("bangTrong").hidden = tk.lichSu.length > 0;
+
+            tk.lichSu.forEach(m => {
+                const tr = document.createElement("tr");
+
+                const td1 = document.createElement("td");
+                td1.textContent = TEN_GAME[m.game] || m.game;
+
+                const td2 = document.createElement("td");
+                const kq = dinhDangKetQua(m);
+                const a = document.createElement("span");
+                a.className = "kq " + kq.lop;
+                a.textContent = kq.chu;
+                td2.appendChild(a);
+                if (typeof m.loi === "number") {
+                    const b = document.createElement("span");
+                    b.className = "phu-so";
+                    b.textContent = (m.loi > 0 ? "+" : "") + dinhDang(m.loi) + " Hcoin";
+                    td2.appendChild(b);
+                }
+
+                tr.appendChild(td1);
+                tr.appendChild(td2);
+                than.appendChild(tr);
+            });
+        }
+
+        // ======== Setting ========
+        function veSetting() {
+            const tk = Hcoin.lay();
+            $("thongTinTk").textContent = tk.ten + " · " + dinhDang(tk.soDu) + " Hcoin";
+        }
+
+        $("nutXoa").addEventListener("click", () => {
+            $("xacNhan").hidden = false;
+            $("nutXoa").hidden = true;
+            $("xongXoa").hidden = true;
+        });
+        $("nutHuy").addEventListener("click", () => {
+            $("xacNhan").hidden = true;
+            $("nutXoa").hidden = false;
+        });
+        $("nutXoaLuon").addEventListener("click", () => {
+            const tk = Hcoin.xoaTaiKhoan();       // tài khoản mới, có sẵn 100 Hcoin
+            veThanhTren(tk);
+            veSetting();
+            $("xacNhan").hidden = true;
+            $("nutXoa").hidden = false;
+            const xong = $("xongXoa");
+            xong.textContent = "Đã xóa. Tài khoản mới: " + tk.ten + " với " + dinhDang(tk.soDu) + " Hcoin.";
+            xong.hidden = false;
+        });
+
+        // ======== Mở / đóng cửa sổ ========
+        function mo(ten) {
+            dangMo = ten;
+            lop.hidden = false;
+            bangPlayer.hidden = ten !== "player";
+            bangSetting.hidden = ten !== "setting";
+            if (ten === "player") veLichSu();
+            if (ten === "setting") {
+                veSetting();
+                $("xacNhan").hidden = true;
+                $("nutXoa").hidden = false;
+                $("xongXoa").hidden = true;
+            }
+            (ten === "player" ? bangPlayer : bangSetting).querySelector("[data-dong]").focus();
+        }
+        function dong() {
+            dangMo = null;
+            lop.hidden = true;
+        }
+
+        $("nutPlayer").addEventListener("click", () => mo("player"));
+        $("nutSetting").addEventListener("click", () => mo("setting"));
+        document.querySelectorAll("[data-dong]").forEach(b => b.addEventListener("click", dong));
+        lop.addEventListener("click", e => { if (e.target === lop) dong(); });
+        document.addEventListener("keydown", e => { if (e.key === "Escape" && dangMo) dong(); });
+
+        // ======== Đồng bộ với các trò chơi ========
+        Hcoin.khiDoi(tk => {
+            veThanhTren(tk);
+            if (dangMo === "player") veLichSu();
+            if (dangMo === "setting") veSetting();
+        });
+
+        veThanhTren(Hcoin.lay());
+    </script>
+</body>
+</html>

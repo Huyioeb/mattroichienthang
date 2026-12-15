@@ -1,47 +1,30 @@
-# ☀️ MẶT TRỜI CHIẾN THẮNG
+# Sảnh game Hcoin
 
-> [!CAUTION]
-> # ⚠️ WEB CHỈ ĐỂ GIẢI TRÍ, KHÔNG MANG MỤC ĐÍCH ĐÁNH BẠC QUA MẠNG, KHÔNG THỂ NẠP/RÚT TIỀN
-> ## 👨‍💻 NGƯỜI LÀM RA CHỈ LUYỆN CODE
+Bộ 4 trò chơi chạy hoàn toàn trên trình duyệt (HTML, CSS, JavaScript thuần, không cần cài đặt hay máy chủ).
+Hcoin là **tiền ảo trong game**, không có nạp tiền và không đổi ra tiền thật.
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-brightgreen?style=for-the-badge&logo=github)
+| Trang | Trò chơi |
+|---|---|
+| `index.html` | Sảnh: tài khoản, số dư Hcoin, lịch sử chơi, cài đặt |
+| `tai_xiu.html` | Tài Xỉu (nặn nắp xúc xắc) |
+| `may_bay_b52.html` | Máy bay B52 (rút tiền trước khi bay mất) |
+| `quay_hu.html` | Quay hũ |
+| `baccarat.html` | Baccarat (+ `baccarat.css`, `baccarat.js`) |
+| `hcoin.js` | Tài khoản và ví Hcoin dùng chung cho mọi trang |
 
-> Kho lưu trữ các mini-web giải trí tương tác chạy trực tiếp trên nền tảng **GitHub Pages** bằng HTML, CSS và JavaScript thuần.
+## Chạy trên GitHub Pages
 
----
+1. Tạo repo (Public) và upload **toàn bộ file trong thư mục này** vào thư mục gốc của repo.
+2. Vào **Settings → Pages**, mục *Build and deployment* chọn **Deploy from a branch**, nhánh `main`, thư mục `/ (root)`, bấm **Save**.
+3. Sau 1 đến 2 phút mở `https://<tên-github>.github.io/<tên-repo>/`.
 
-## 🚀 Trải nghiệm trực tiếp (Live Demo)
+## Chạy trên máy
 
-Bấm vào các liên kết bên dưới để mở từng trang:
+Mở `index.html` bằng trình duyệt, hoặc dùng server cục bộ (ví dụ PyCharm: chuột phải vào `index.html` → *Open in → Browser*).
+Nên mở tất cả trang theo cùng một cách (cùng địa chỉ) để số dư Hcoin được dùng chung.
 
-| Tên dự án | Phiên bản | Link truy cập |
-| :--- | :---: | :--- |
-| 🎲 **Tài Xỉu** | `v1.2` | [Mở trang TaiXiu v1.2](https://huyioeb.github.io/mattroichienthang/TaiXiu%20v1.2.html) |
-| 🃏 **Baccarat** | `v1.0` | [Mở trang Baccarat](https://huyioeb.github.io/mattroichienthang/baccarat.html) |
-| ✈️ **Máy bay B52** | `v1.0` | [Mở trang Máy bay B52](https://huyioeb.github.io/mattroichienthang/may_bay_b52.html) |
-| 🎰 **Quay Hũ** | `v1.0` | [Mở trang Quay Hũ](https://huyioeb.github.io/mattroichienthang/quay_hu.html) |
-| 🎲 **Tài Xỉu (Bản gốc)** | `v1.0` | [Mở trang tai_xiu](https://huyioeb.github.io/mattroichienthang/tai_xiu.html) |
+## Luật Hcoin
 
----
-
-## ✨ Điểm nổi bật
-
-* ⚡ **Nhẹ & Tốc độ cao:** Chạy trên trình duyệt, không cần cài đặt hay cấu hình máy chủ.
-* 📱 **Tương thích đa thiết bị:** Hiển thị tốt trên cả máy tính và điện thoại.
-* 🎨 **Giao diện trực quan:** Hiệu ứng tương tác viết bằng JavaScript thuần.
-
----
-
-## 📂 Cấu trúc thư mục
-
-```text
-mattroichienthang/
-├── TaiXiu v1.2.html    # Phiên bản nâng cấp trò chơi Tài Xỉu
-├── baccarat.html       # Mini-game Baccarat
-├── may_bay_b52.html    # Mini-game / giao diện Máy bay B52
-├── quay_hu.html        # Mini-game Quay Hũ
-├── tai_xiu.html        # Phiên bản đầu tiên
-└── README.md           # Tài liệu giới thiệu dự án
+- Tài khoản mới có sẵn 100 Hcoin. Hết tiền (dưới 10 Hcoin) thì chờ 3 phút để nhận thêm 100 Hcoin.
+- Tài khoản và lịch sử lưu trong `localStorage` của trình duyệt, không có máy chủ.
+- Xóa tài khoản ở **Setting** trong sảnh sẽ tạo tài khoản mới với 100 Hcoin.
