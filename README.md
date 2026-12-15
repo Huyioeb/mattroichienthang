@@ -20,6 +20,7 @@ Bấm vào các liên kết bên dưới để mở từng trang:
 | Tên dự án | Phiên bản | Link truy cập |
 | :--- | :---: | :--- |
 | 🎲 **Tài Xỉu** | `v1.2` | [Mở trang TaiXiu v1.2](https://huyioeb.github.io/mattroichienthang/TaiXiu%20v1.2.html) |
+| 🃏 **Baccarat** | `v1.0` | [Mở trang Baccarat](https://huyioeb.github.io/mattroichienthang/baccarat.html) |
 | ✈️ **Máy bay B52** | `v1.0` | [Mở trang Máy bay B52](https://huyioeb.github.io/mattroichienthang/may_bay_b52.html) |
 | 🎰 **Quay Hũ** | `v1.0` | [Mở trang Quay Hũ](https://huyioeb.github.io/mattroichienthang/quay_hu.html) |
 | 🎲 **Tài Xỉu (Bản gốc)** | `v1.0` | [Mở trang tai_xiu](https://huyioeb.github.io/mattroichienthang/tai_xiu.html) |
@@ -39,6 +40,7 @@ Bấm vào các liên kết bên dưới để mở từng trang:
 ```text
 mattroichienthang/
 ├── TaiXiu v1.2.html    # Phiên bản nâng cấp trò chơi Tài Xỉu
+├── baccarat.html       # Mini-game Baccarat
 ├── may_bay_b52.html    # Mini-game / giao diện Máy bay B52
 ├── quay_hu.html        # Mini-game Quay Hũ
 ├── tai_xiu.html        # Phiên bản đầu tiên
